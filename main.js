@@ -7,20 +7,6 @@ bg.onclick=()=>abre(!nav.classList.contains("ab"));$$(".nav__mobile a").forEach(
 const rola=()=>{const v=scrollY>$(".topo").offsetHeight*.7;nav.classList.toggle("on",v);$(".wa").classList.toggle("off",!v||scrollY+innerHeight>document.body.scrollHeight-160)};addEventListener("scroll",rola,{passive:true});rola();
 // entradas, uma vez só
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target)}}),{threshold:.2});$$("[data-v]").forEach(e=>io.observe(e));
-// marque o seu passo
-const pista=$("[data-pista]"),marcas=$("[data-marcas]"),pulo=$("[data-pulo]"),per=$(".per",pulo),bra=$(".bra",pulo),MOM=["Estou começando","Estou voltando a treinar","Já treino"];
-let toques=[],ritmo=0,nome="",mom=0,timer,visivel=false;
-const passada=ms=>{if(calmo)return;const o={duration:Math.min(ms*.9,520),easing:"ease-in-out"};
-[[pulo,"translateY(-8px)"],[per,"rotate(-46deg)"],[bra,"rotate(-34deg)"]].forEach(([el,t])=>{el.getAnimations().forEach(a=>a.cancel());el.animate([{transform:"none"},{transform:t,offset:.45},{transform:"none"}],o)});
-const m=document.createElement("i");marcas.append(m);const d=pista.offsetWidth*.5+40;m.animate([{transform:"translateX(0) skewX(-34deg)"},{transform:`translateX(${-d}px) skewX(-34deg)`}],{duration:d/.15,easing:"linear"}).onfinish=()=>m.remove()};
-const segue=()=>{clearTimeout(timer);if(!ritmo||calmo)return;const ms=6e4/ritmo;timer=setTimeout(function vai(){if(!visivel||document.hidden)return;passada(ms);timer=setTimeout(vai,ms)},ms)};
-const recado=()=>liga($("[data-envia]"),ritmo?`Olá! No site da Pace Fitness marquei o meu passo: ${ritmo} por minuto, ${nome.toLowerCase()}. ${MOM[mom]} e quero agendar uma aula experimental. Como funciona?`:`Olá! Vi o site da Pace Fitness. ${MOM[mom]} e quero agendar uma aula experimental. Como funciona?`);
-pista.onclick=()=>{clearTimeout(timer);const t=performance.now(),u=toques.at(-1);if(u&&t-u>2500||pista.dataset.seguindo)toques=[];delete pista.dataset.seguindo;const dt=toques.length?t-toques.at(-1):450;toques.push(t);passada(Math.max(dt,180));
-const f=4-toques.length;if(f>0){$("[data-frase]").textContent=f>1?`Faltam ${f} toques.`:"Falta 1 toque.";timer=setTimeout(()=>{if(ritmo){mostra();pista.dataset.seguindo=1;segue()}},2600);return}
-const iv=toques.slice(-7).map((x,i,a)=>i?x-a[i-1]:0).slice(1).sort((a,b)=>a-b),k=iv.length>>1,md=iv.length%2?iv[k]:(iv[k-1]+iv[k])/2;ritmo=Math.min(240,Math.max(24,Math.round(6e4/md)));mostra();timer=setTimeout(()=>{pista.dataset.seguindo=1;segue()},6e4/ritmo*1.9)};
-const mostra=()=>{let fr;[nome,fr]=ritmo<80?["Passo de passeio","Devagar também chega."]:ritmo<115?["Passo firme","Constante, do começo ao fim."]:ritmo<150?["Trote","Tem energia aí."]:["Corrida","Quem segura você?"];$("[data-num]").textContent=ritmo;$("[data-nome]").textContent=nome;$("[data-frase]").textContent=fr;$("[data-dica]").textContent="Toque de novo para mudar o ritmo";recado()};
-new IntersectionObserver(([e])=>{visivel=e.isIntersecting;visivel&&pista.dataset.seguindo&&segue()}).observe(pista);document.addEventListener("visibilitychange",()=>!document.hidden&&visivel&&pista.dataset.seguindo&&segue());
-$$("[data-q]").forEach((b,i)=>b.onclick=()=>{mom=i;$$("[data-q]").forEach(x=>x.setAttribute("aria-pressed",x==b));recado()});recado();
 // horário de Lins e a volta do dia
 const H=[null,[5,22],[5,22],[5,22],[5,22],[5,22],[8,12]],DN=["domingo","segunda","terça","quarta","quinta","sexta","sábado"],DIAS=[["Segunda a sexta",[5,22],[5,9,13,17,22]],["Sábado",[8,12],[8,9,10,11,12]],["Domingo",null,[]]],vp=$("[data-volta]"),NS="http://www.w3.org/2000/svg";
 let sel=null,visto=false;const agora=()=>{const p=Object.fromEntries(new Intl.DateTimeFormat("en-US",{timeZone:"America/Sao_Paulo",weekday:"short",hour:"numeric",minute:"numeric",hourCycle:"h23"}).formatToParts(new Date()).map(x=>[x.type,x.value]));return[["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].indexOf(p.weekday),+p.hour+p.minute/60]};
